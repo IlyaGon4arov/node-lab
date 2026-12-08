@@ -31,12 +31,12 @@ date: РРРР-ММ-ДД
 
 ## Decision Outcome
 
-Chosen option: "Варіант 1", because <обґрунтування>.
+Обрано "Варіант 1", бо <обґрунтування>.
 
 ### Consequences
 
-- Good, because <перевага>.
-- Bad, because <недолік>.
+- Добре, бо <перевага>.
+- Погано, бо <недолік>.
 
 ### Confirmation
 
