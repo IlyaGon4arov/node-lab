@@ -1,0 +1,60 @@
+{
+  "name": "node.js",
+  "version": "0.0.1",
+  "private": true,
+  "description": "",
+  "license": "UNLICENSED",
+  "author": "",
+  "type": "module",
+  "scripts": {
+    "build": "nest build",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:prod": "node dist/main",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:smoke": "vitest run test/smoke.spec.ts",
+    "format": "oxfmt src/ test/",
+    "lint": "oxlint src/ test/",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "drizzle-orm": "^1.0.0-rc.5-ab785fc",
+    "oxfmt": "^0.82.0",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/mau": "^0.2.9",
+    "@nestjs/schematics": "^12.0.17",
+    "@nestjs/testing": "^12.6.3",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "drizzle-kit": "^1.0.0-rc.5-ab785fc",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "source-map-support": "^0.5.21",
+    "supertest": "^7.3.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12"
+  },
+  "lint-staged": {
+    "*.{js,ts}": [
+      "oxlint --fix --no-error-on-unmatched-pattern",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "*.{json,md}": "oxfmt --no-error-on-unmatched-pattern"
+  }
+}
