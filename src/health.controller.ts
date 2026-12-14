@@ -1,9 +1,14 @@
 import { Controller, Get } from "@nestjs/common";
 
-@Controller("/health")
+@Controller()
 export class HealthController {
-  @Get()
+  @Get("/health")
   getHello(): string {
     return "Hello World!";
+  }
+
+  @Get("/version")
+  getVersion() {
+    return process.env.GIT_SHA ?? "unknown";
   }
 }
