@@ -1,16 +1,21 @@
 import { Module, StandardSchemaValidationPipe } from "@nestjs/common";
 import { HealthController } from "./health.controller.js";
 import { ConfigModule, ConfigService } from "@nestjs/config";
-import { LoggerModule } from "nestjs-pino";
-import { loggerConfig } from "./configs/index.js";
+import { LoggerModule, PinoLogger } from "nestjs-pino";
+import { drizzleConfig, loggerConfig } from "./configs/index.js";
 import { AuthModule, PetitionsModule, UsersModule } from "./modules/index.js";
 import { APP_FILTER, APP_PIPE } from "@nestjs/core";
 import { GlobalFilter } from "./common/index.js";
+import { DrizzleModule } from "@nestjs/drizzle";
+import { ClsModule } from "nestjs-cls";
+import { clsConfig } from "./configs/cls.config.js";
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     LoggerModule.forRootAsync({ inject: [ConfigService], useFactory: loggerConfig }),
+    DrizzleModule.forRootAsync({ inject: [ConfigService, PinoLogger], useFactory: drizzleConfig }),
+    ClsModule.forRoot(clsConfig),
     // Inner
     AuthModule,
     PetitionsModule,

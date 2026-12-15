@@ -5,4 +5,5 @@ export enum EnvNames {
   AccessJwtTtl = "ACCESS_JWT_TTL",
   RefreshJwtSecret = "REFRESH_JWT_SECRET",
   RefreshJwtTtl = "REFRESH_JWT_TTL",
+  DatabaseUrl = "DATABASE_URL",
 }

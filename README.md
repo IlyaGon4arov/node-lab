@@ -18,28 +18,16 @@
 
 ## Запуск
 
-1. Запустіть необхідні сервіси `docker`/`podman`:
+1. Скопіюйте і заповніть `.container.env` файл:
+
+```bash
+cp .example.env .container.env
+```
+
+2. Запустіть необхідні сервіси `docker`/`podman`:
 
 ```bash
 docker compose up -d
 # or
 podman compose up -d
-```
-
-2. Скопіюйте і заповніть `.env` файл:
-
-```bash
-cp .example.env .env
-```
-
-3. Встановіть `npm` пакети:
-
-```bash
-pnpm install
-```
-
-4. Запустіть застосунок:
-
-```bash
-pnpm run start:dev
 ```
