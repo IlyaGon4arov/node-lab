@@ -8,6 +8,7 @@ help:
 
 run:
 	GIT_SHA=$(GIT_SHA) podman-compose up -d --build
+	pnpm run db:sync
 
 smoke:
 	pnpm run test:smoke
