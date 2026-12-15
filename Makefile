@@ -4,11 +4,11 @@ URL ?= http://localhost:3000
 help:
 	@echo "make run      - запустити"
 	@echo "make smoke    - запустити smoke-тести"
-	@echo "make version  - показати git-ssh: і локальний і запущений"
+	@echo "make version  - показати git-sha: і локальний і запущений"
 
 run:
-	pnpm run build
-	GIT_SHA=$(GIT_SHA) pnpm run start:prod
+	GIT_SHA=$(GIT_SHA) podman-compose up -d --build --no-cache
+	pnpm run db:sync
 
 smoke:
 	pnpm run test:smoke
