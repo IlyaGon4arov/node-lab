@@ -16,11 +16,35 @@ export function loggerConfig(configService: ConfigService): Params {
         return id;
       },
 
+      serializers: {
+        req: (req) => ({
+          method: req.method,
+          url: req.url.split("?")[0],
+          query: Object.keys(req.query ?? {}).length ? req.query : undefined,
+          body: req.raw.body,
+        }),
+        res: (res) => ({
+          statusCode: res.statusCode,
+          error:
+            res.raw.locals.errorName || res.raw.locals.errorMessage
+              ? {
+                  name: res.raw.locals.errorName,
+                  message: res.raw.locals.errorMessage,
+                }
+              : undefined,
+        }),
+      },
+
       quietReqLogger: true,
 
-      redact: ["req.headers.authorization", "req.headers.cookie"],
+      redact: [
+        "req.headers.authorization",
+        "req.headers.cookie",
+        "req.body.password",
+        "req.body.refreshToken",
+      ],
 
-      transport: isProd ? undefined : { target: "pino-pretty", options: { singleLine: true } },
+      transport: isProd ? undefined : { target: "pino-pretty" },
     },
   };
 }
