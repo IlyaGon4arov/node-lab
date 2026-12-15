@@ -7,8 +7,7 @@ help:
 	@echo "make version  - показати git-sha: і локальний і запущений"
 
 run:
-	pnpm run build
-	GIT_SHA=$(GIT_SHA) pnpm run start:prod
+	GIT_SHA=$(GIT_SHA) podman-compose up -d --build
 
 smoke:
 	pnpm run test:smoke
