@@ -7,7 +7,7 @@ help:
 	@echo "make version  - показати git-sha: і локальний і запущений"
 
 run:
-	GIT_SHA=$(GIT_SHA) podman-compose up -d --build
+	GIT_SHA=$(GIT_SHA) podman-compose up -d --build --no-cache
 	pnpm run db:sync
 
 smoke:
