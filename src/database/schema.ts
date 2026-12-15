@@ -9,6 +9,7 @@ export const users = snakeCase.table("users", {
     .default(sql`uuidv7()`),
 
   email: text().notNull().unique(),
+  passwordHash: text().notNull(),
   firstName: text().notNull(),
   lastName: text().notNull(),
   middleName: text(),
@@ -56,7 +57,9 @@ export const petitions = snakeCase.table("petitions", {
   title: text().notNull(),
   description: text().notNull(),
 
-  userId: uuid().references(() => users.id, { onDelete: "cascade" }),
+  userId: uuid()
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
 
   createdAt: dateTime()
     .notNull()
