@@ -1,12 +1,10 @@
 import { Module } from "@nestjs/common";
 import { PetitionsService } from "./petitions.service.js";
 import { PetitionsController } from "./petitions.controller.js";
-import { PetitionsRepository, VotesRepository } from "./repositories/index.js";
-import { UsersModule } from "../users/index.js";
+import { PetitionsQuery, PetitionsRepository, VotesRepository } from "./repositories/index.js";
 
 @Module({
-  imports: [UsersModule],
   controllers: [PetitionsController],
-  providers: [PetitionsService, PetitionsRepository, VotesRepository],
+  providers: [PetitionsService, PetitionsRepository, VotesRepository, PetitionsQuery],
 })
 export class PetitionsModule {}

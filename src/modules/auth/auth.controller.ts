@@ -60,6 +60,6 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Post("/logout")
   async logout(@User() user: UserPayload): Promise<void> {
-    this.authService.logout(user);
+    await this.authService.logout(user);
   }
 }

@@ -30,7 +30,7 @@ export class PetitionsController {
     @Body({ schema: createPetitionRequestBodySchema }) body: CreatePetitionRequestBody,
     @User() user: UserPayload,
   ): Promise<CreatePetitionResponseBody> {
-    const petition = this.petitionsService.create({
+    const petition = await this.petitionsService.create({
       title: body.title,
       description: body.description,
       authorUserId: user.userId,
@@ -43,17 +43,19 @@ export class PetitionsController {
     @Query({ schema: getPetitionsRequestQuery }) query: GetPetitionsRequestQuery,
     @User() user: UserPayload | undefined,
   ): Promise<GetPetitionsResponseBody> {
-    const { petitions, meta } = this.petitionsService.getMany({
+    const { items, nextCursor } = await this.petitionsService.getMany({
       userId: user?.userId,
       cursor: query.cursor,
       limit: query.limit,
     });
     return {
-      data: petitions.map((petition) => ({
+      data: items.map((petition) => ({
         ...petition,
         createdAt: petition.createdAt.toString(),
       })),
-      meta: meta,
+      meta: {
+        cursor: nextCursor,
+      },
     };
   }
 
@@ -63,17 +65,19 @@ export class PetitionsController {
     @Query({ schema: getMyPetitionsRequestQuery }) query: GetMyPetitionsRequestQuery,
     @User() user: UserPayload,
   ): Promise<GetMyPetitionsResponseBody> {
-    const { petitions, meta } = this.petitionsService.getManyByUserId({
+    const { items, nextCursor } = await this.petitionsService.getManyByUserId({
       userId: user.userId,
       cursor: query.cursor,
       limit: query.limit,
     });
     return {
-      data: petitions.map((petition) => ({
+      data: items.map((petition) => ({
         ...petition,
         createdAt: petition.createdAt.toString(),
       })),
-      meta: meta,
+      meta: {
+        cursor: nextCursor,
+      },
     };
   }
 
@@ -82,7 +86,7 @@ export class PetitionsController {
     @Param({ schema: getPetitionByIdRequestParamSchema }) param: GetPetitionByIdRequestParam,
     @User() user: UserPayload | undefined,
   ): Promise<GetPetitionByIdResponseBody> {
-    const petition = this.petitionsService.getById({
+    const petition = await this.petitionsService.getById({
       petitionId: param.petitionId,
       userId: user?.userId,
     });
@@ -98,7 +102,7 @@ export class PetitionsController {
     @Param({ schema: deletePetitionRequestParamSchema }) param: DeletePetitionRequestParam,
     @User() user: UserPayload,
   ): Promise<void> {
-    this.petitionsService.delete({ userId: user.userId, petitionId: param.petitionId });
+    await this.petitionsService.delete({ userId: user.userId, petitionId: param.petitionId });
   }
 
   @Auth()
@@ -107,6 +111,6 @@ export class PetitionsController {
     @Param({ schema: createVoteRequestParamSchema }) param: CreateVoteRequestParam,
     @User() user: UserPayload,
   ): Promise<void> {
-    this.petitionsService.vote({ userId: user.userId, petitionId: param.petitionId });
+    await this.petitionsService.vote({ userId: user.userId, petitionId: param.petitionId });
   }
 }

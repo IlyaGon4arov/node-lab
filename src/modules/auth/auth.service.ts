@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { type UserType, UsersService } from "../users/index.js";
+import { UsersService } from "../users/index.js";
 import { hash, verify } from "argon2";
 import { InjectAccess, InjectRefresh } from "./jwt/index.js";
 import type { JwtAccessPayload, JwtRefreshPayload } from "./types/index.js";
@@ -10,6 +10,7 @@ import { EnvNames } from "../../shared/env-names.constant.js";
 import { JwtService } from "@nestjs/jwt";
 import { randomUUIDv7 } from "crypto";
 import { InternalError, UnauthenticatedError } from "../../common/index.js";
+import { users } from "../../database/schema.js";
 
 interface Tokens {
   access: {
@@ -41,14 +42,18 @@ export class AuthService {
     this.refreshTtlMs = ms(configService.getOrThrow<StringValue>(EnvNames.RefreshJwtTtl));
   }
 
-  async register(request: Omit<UserType, "passwordHash"> & { password: string }) {
+  async register(
+    request: Omit<typeof users.$inferInsert, "passwordHash" | "id" | "createdAt" | "updatedAt"> & {
+      password: string;
+    },
+  ) {
     const passwordHash = await hash(request.password);
-    const user = this.usersService.create({ ...request, passwordHash });
+    const user = await this.usersService.create({ ...request, passwordHash });
     return { user };
   }
 
   async login({ email, password }: { email: string; password: string }): Promise<Tokens> {
-    const user = this.usersService.findByEmail({ email });
+    const user = await this.usersService.findByEmail({ email });
     const passwordsMatch = await verify(user.passwordHash, password);
 
     if (!passwordsMatch) {
@@ -59,10 +64,8 @@ export class AuthService {
     const now = Temporal.Now.instant();
     const tokens = await this.formAndSignTokens({ userId: user.id });
 
-    const session = this.sessionRepository.create({
+    const session = await this.sessionRepository.create({
       userId: user.id,
-      refreshJti: tokens.refreshJti,
-      familyId: tokens.familyId,
       expiresAt: now.add({ milliseconds: tokens.refreshTtlMs }),
       absoluteExpiresAt: now.add({
         milliseconds: AuthService.SESSION_ABSOLUTE_TTL_MS,
@@ -82,7 +85,7 @@ export class AuthService {
   }
 
   async refresh(refreshPayload: JwtRefreshPayload): Promise<Tokens> {
-    const session = this.sessionRepository.find({
+    const session = await this.sessionRepository.find({
       familyId: refreshPayload.familyId,
       userId: refreshPayload.userId,
       refreshJti: refreshPayload.jti,
@@ -113,7 +116,7 @@ export class AuthService {
       refreshTtlMs,
     });
 
-    const updated = this.sessionRepository.update({
+    const updated = await this.sessionRepository.update({
       familyId: tokens.familyId,
       refreshJti: tokens.refreshJti,
       expiresAt: now.add({ milliseconds: tokens.refreshTtlMs }),
@@ -135,8 +138,8 @@ export class AuthService {
     };
   }
 
-  logout(user: JwtAccessPayload) {
-    this.sessionRepository.remove({ familyId: user.familyId });
+  async logout(user: JwtAccessPayload) {
+    await this.sessionRepository.remove({ familyId: user.familyId });
   }
 
   private async formAndSignTokens({

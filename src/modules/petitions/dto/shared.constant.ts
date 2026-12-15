@@ -24,11 +24,11 @@ export const petitionIdParamSchema = z.object({
   petitionId: z.uuidv7(),
 });
 
-export function paginatedResponseBodyFabric(response: z.ZodObject) {
+export function paginatedResponseBodyFabric<T extends z.ZodType>(item: T) {
   return z.object({
-    data: response.array(),
-    meta: {
+    data: z.array(item),
+    meta: z.object({
       cursor: z.uuidv7().nullable(),
-    },
+    }),
   });
 }

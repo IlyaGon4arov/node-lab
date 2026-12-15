@@ -1,45 +1,50 @@
 import { Injectable } from "@nestjs/common";
-import { clone } from "../../../shared/index.js";
-
-interface Session {
-  familyId: string;
-  userId: string;
-  refreshJti: string;
-  expiresAt: Temporal.Instant;
-  absoluteExpiresAt: Temporal.Instant;
-}
-
-interface SessionsRecord extends Session {
-  createdAt: Temporal.Instant;
-  updatedAt: Temporal.Instant;
-}
+import { type Database, getFirstOrThrow } from "../../../shared/index.js";
+import { InjectTransaction, Transactional } from "@nestjs-cls/transactional";
+import { sessions } from "../../../database/schema.js";
+import { and, eq, lte, or } from "drizzle-orm";
 
 @Injectable()
 export class SessionsRepository {
-  private storage: Array<SessionsRecord> = [];
+  constructor(@InjectTransaction() private readonly database: Database) {}
 
-  create(session: Session) {
-    const now = Temporal.Now.instant();
-    const payload: SessionsRecord = {
-      ...session,
-      createdAt: now,
-      updatedAt: now,
-    };
-    this.storage.push(payload);
-    return clone(payload);
+  @Transactional()
+  async create(
+    session: Omit<
+      typeof sessions.$inferInsert,
+      "familyId" | "refreshJti" | "createdAt" | "updatedAt"
+    >,
+  ) {
+    const result = await this.database.insert(sessions).values(session).returning();
+    return getFirstOrThrow(result);
   }
 
-  find({ familyId, userId, refreshJti }: { familyId: string; userId: string; refreshJti: string }) {
-    const result = this.storage.find(
-      (session) =>
-        session.familyId === familyId &&
-        session.userId === userId &&
-        session.refreshJti === refreshJti,
-    );
-    return result ? clone(result) : undefined;
+  @Transactional()
+  async find({
+    familyId,
+    userId,
+    refreshJti,
+  }: {
+    familyId: string;
+    userId: string;
+    refreshJti: string;
+  }) {
+    const result = await this.database
+      .select()
+      .from(sessions)
+      .where(
+        and(
+          eq(sessions.familyId, familyId),
+          eq(sessions.userId, userId),
+          eq(sessions.refreshJti, refreshJti),
+        ),
+      )
+      .limit(1);
+    return result[0] ? result[0] : null;
   }
 
-  update({
+  @Transactional()
+  async update({
     familyId,
     refreshJti,
     expiresAt,
@@ -48,23 +53,28 @@ export class SessionsRepository {
     refreshJti: string;
     expiresAt: Temporal.Instant;
   }) {
-    this.storage = this.storage.map((session) =>
-      session.familyId === familyId ? { ...session, refreshJti, expiresAt } : session,
-    );
-    const updated = this.storage.find((session) => session.familyId === familyId);
-    return updated ? clone(updated) : undefined;
+    const result = await this.database
+      .update(sessions)
+      .set({ refreshJti, expiresAt })
+      .where(eq(sessions.familyId, familyId))
+      .returning();
+    return result[0] ? result[0] : null;
   }
 
-  remove({ familyId }: { familyId: string }) {
-    this.storage = this.storage.filter((session) => session.familyId !== familyId);
+  @Transactional()
+  async remove({ familyId }: { familyId: string }) {
+    const result = await this.database
+      .delete(sessions)
+      .where(eq(sessions.familyId, familyId))
+      .returning();
+    return result[0] ? result[0] : null;
   }
 
-  removeExpired() {
+  @Transactional()
+  async removeExpired() {
     const now = Temporal.Now.instant();
-    this.storage = this.storage.filter(
-      (session) =>
-        Temporal.Instant.compare(session.expiresAt, now) > 0 &&
-        Temporal.Instant.compare(session.absoluteExpiresAt, now) > 0,
-    );
+    await this.database
+      .delete(sessions)
+      .where(or(lte(sessions.expiresAt, now), lte(sessions.absoluteExpiresAt, now)));
   }
 }

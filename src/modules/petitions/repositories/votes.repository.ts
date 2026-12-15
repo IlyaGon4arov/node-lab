@@ -1,46 +1,27 @@
 import { Injectable } from "@nestjs/common";
 import { ConflictError } from "../../../common/index.js";
-import { clone } from "../../../shared/index.js";
-
-interface Vote {
-  userId: string;
-  petitionId: string;
-}
-
-interface VoteRecord extends Vote {
-  createdAt: Temporal.Instant;
-}
+import { InjectTransaction, Transactional } from "@nestjs-cls/transactional";
+import { type Database, getFirstOrThrow, PgErrorCode } from "../../../shared/index.js";
+import { votes } from "../../../database/schema.js";
+import { DrizzleQueryError } from "drizzle-orm";
 
 @Injectable()
 export class VotesRepository {
-  private storage: Array<VoteRecord> = [];
+  constructor(@InjectTransaction() private readonly database: Database) {}
 
-  create(vote: Vote) {
-    if (this.find(vote)) {
-      throw new ConflictError("Vote with this userId and petitionId already exists");
+  @Transactional()
+  async create(vote: Omit<typeof votes.$inferInsert, "createdAt">) {
+    try {
+      const result = await this.database.insert(votes).values(vote).returning();
+      return getFirstOrThrow(result);
+    } catch (error: unknown) {
+      if (
+        error instanceof DrizzleQueryError &&
+        (error.cause as { code?: string })?.code === PgErrorCode.UniqueConstraint
+      ) {
+        throw new ConflictError("This vote is already exists");
+      }
+      throw error;
     }
-
-    const payload: VoteRecord = {
-      ...vote,
-      createdAt: Temporal.Now.instant(),
-    };
-    this.storage.push(payload);
-    return clone(payload);
-  }
-
-  countByPetitionId({ petitionId }: { petitionId: string }) {
-    return this.storage.reduce((acc, vote) => (vote.petitionId === petitionId ? acc + 1 : acc), 0);
-  }
-
-  find({ userId, petitionId }: { userId: string; petitionId: string }) {
-    const result = this.storage.find(
-      (vote) => vote.userId === userId && vote.petitionId === petitionId,
-    );
-
-    return result ? clone(result) : undefined;
-  }
-
-  deleteByPetitionId({ petitionId }: { petitionId: string }) {
-    this.storage = this.storage.filter((vote) => vote.petitionId !== petitionId);
   }
 }

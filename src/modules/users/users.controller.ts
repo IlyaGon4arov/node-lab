@@ -10,8 +10,8 @@ export class UsersController {
 
   @Auth()
   @Get("/me")
-  getMe(@User() payload: UserPayload): GetMeResponseBody {
-    const user = this.usersService.findById({ id: payload.userId });
+  async getMe(@User() payload: UserPayload): Promise<GetMeResponseBody> {
+    const user = await this.usersService.findById({ id: payload.userId });
     return {
       id: user.id,
       email: user.email,
