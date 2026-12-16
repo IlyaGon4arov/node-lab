@@ -1,0 +1,11 @@
+*
+
+!src/
+!migrations/
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!drizzle.config.ts
+!nest-cli.json
+!tsconfig.json
+!tsconfig.build.json
