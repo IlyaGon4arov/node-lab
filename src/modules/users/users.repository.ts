@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { type Database, getFirstOrThrow, PgErrorCode } from "../../shared/index.js";
 import { ConflictError } from "../../common/index.js";
-import { InjectTransaction } from "@nestjs-cls/transactional";
+import { InjectTransaction, Transactional } from "@nestjs-cls/transactional";
 import { users } from "../../database/schema.js";
 import { DrizzleQueryError, eq } from "drizzle-orm";
 
@@ -9,6 +9,7 @@ import { DrizzleQueryError, eq } from "drizzle-orm";
 export class UsersRepository {
   constructor(@InjectTransaction() private readonly database: Database) {}
 
+  @Transactional()
   async create(user: Omit<typeof users.$inferInsert, "id" | "createdAt" | "updatedAt">) {
     try {
       const result = await this.database.insert(users).values(user).returning();
@@ -24,11 +25,13 @@ export class UsersRepository {
     }
   }
 
+  @Transactional()
   async findByEmail({ email }: { email: string }) {
     const result = await this.database.select().from(users).where(eq(users.email, email)).limit(1);
     return result[0] ? result[0] : null;
   }
 
+  @Transactional()
   async findById({ id }: { id: string }) {
     const result = await this.database.select().from(users).where(eq(users.id, id)).limit(1);
     return result[0] ? result[0] : null;
