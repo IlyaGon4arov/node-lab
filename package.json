@@ -22,7 +22,10 @@
     "test:smoke": "vitest run --project smoke",
     "test:cov": "vitest run --project unit --coverage",
     "format": "oxfmt src/ test/",
-    "lint": "oxlint src/ test/",
+    "format:check": "oxfmt --check src/ test/",
+    "lint:check": "oxlint src/ test/",
+    "lint:fix": "oxlint --fix src/ test/",
+    "typecheck": "tsc --noEmit",
     "prepare": "husky"
   },
   "dependencies": {
@@ -50,6 +53,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@nestjs/cli": "^12.0.15",
     "@nestjs/mau": "^0.2.9",
     "@nestjs/schematics": "^12.0.17",
