@@ -1,6 +1,6 @@
 import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { AppModule } from "../src/app.module.js";
+import { AppModule } from "../../src/app.module.js";
 
 it("Smoke Test", async () => {
   const module = await Test.createTestingModule({
