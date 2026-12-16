@@ -2,6 +2,7 @@
 
 !src/
 !migrations/
+!indexes/
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
