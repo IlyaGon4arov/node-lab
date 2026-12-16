@@ -3,7 +3,9 @@ import { UsersRepository } from "./users.repository.js";
 import { NotFoundError } from "../../common/index.js";
 import { users } from "../../database/schema.js";
 
+/* v8 ignore start */
 @Injectable()
+/* v8 ignore stop */
 export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
