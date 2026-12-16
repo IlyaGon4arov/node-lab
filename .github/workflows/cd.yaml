@@ -1,0 +1,20 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  verify-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      STAGING_URL: https://node-lab-5fqg.onrender.com
+    steps:
+      - name: Wait until staging serves this commit
+        run: |
+          until [ "$(curl -fsS "$STAGING_URL/version" | jq -r .sha)" = "$GITHUB_SHA" ]; do
+            echo "Waiting for $GITHUB_SHA..."
+            sleep 20
+          done
+          echo "Staging is running $GITHUB_SHA"
