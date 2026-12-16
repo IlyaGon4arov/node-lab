@@ -29,4 +29,4 @@ run-mutation:
 
 version:
 	@echo "local:   $(GIT_SHA)"
-	@echo "running: $$(curl -s $(URL)/version)"
+	@echo "running: $$(curl -s $(URL)/version | jq -r .sha)"
