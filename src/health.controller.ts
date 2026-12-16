@@ -11,6 +11,6 @@ export class HealthController {
 
   @Get("/version")
   getVersion() {
-    return process.env.RENDER_GIT_COMMIT ?? process.env.GIT_SHA ?? "unknown";
+    return { sha: process.env.RENDER_GIT_COMMIT ?? process.env.GIT_SHA ?? "unknown" };
   }
 }
