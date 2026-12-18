@@ -3,7 +3,7 @@ import { ConflictError } from "../../../common/index.js";
 import { InjectTransaction, Transactional } from "@nestjs-cls/transactional";
 import { type Database, getFirstOrThrow, PgErrorCode } from "../../../shared/index.js";
 import { votes } from "../../../database/schema.js";
-import { DrizzleQueryError } from "drizzle-orm";
+import { and, count, DrizzleQueryError, eq, inArray } from "drizzle-orm";
 
 @Injectable()
 export class VotesRepository {
@@ -23,5 +23,28 @@ export class VotesRepository {
       }
       throw error;
     }
+  }
+
+  async countByPetitionIds(petitionIds: string[]): Promise<Map<string, number>> {
+    if (petitionIds.length === 0) return new Map();
+
+    const rows = await this.database
+      .select({ petitionId: votes.petitionId, count: count() })
+      .from(votes)
+      .where(inArray(votes.petitionId, petitionIds))
+      .groupBy(votes.petitionId);
+
+    return new Map(rows.map((row) => [row.petitionId as string, row.count]));
+  }
+
+  async findVotedPetitionIds(userId: string, petitionIds: string[]): Promise<Set<string>> {
+    if (petitionIds.length === 0) return new Set();
+
+    const rows = await this.database
+      .select({ petitionId: votes.petitionId })
+      .from(votes)
+      .where(and(eq(votes.userId, userId), inArray(votes.petitionId, petitionIds)));
+
+    return new Set(rows.map((row) => row.petitionId as string));
   }
 }
